@@ -11,7 +11,7 @@
  *  4. Copy the Web app URL (https://script.google.com/macros/s/.../exec).
  *  5. In the Worker:  wrangler secret put GAS_RELAY_URL   (paste the URL)
  *                     wrangler secret put GAS_RELAY_SECRET (paste the secret)
- *     and set vars.EMAIL_PROVIDER = "gas" in wrangler.jsonc, then deploy.
+ *     and set vars.EMAIL_PROVIDER = "apps_script" (or "gas") in wrangler.jsonc, then deploy.
  *  6. Test:  npm run client -- --test-email <tenant-id>
  */
 function doPost(e) {

@@ -4,9 +4,10 @@
  * visible on the dashboard (and drainable by scripts/outbox.mjs).
  *
  * Providers (all free to start):
- *  - "brevo":      Brevo transactional API (recommended). Free plan, 300 emails/day, no card.
- *                  Sends from one verified sender address (email link, no DNS). See guides/EMAIL.md.
- *  - "gas":        Google Apps Script relay — abandoned (Google 2-step blocked phone-only setup).
+ *  - "apps_script" (alias "gas"): Gmail Apps Script relay. Sends from the authorized Gmail
+ *                  account (Kevin's). Free Gmail quota is about 100 recipients/day. See guides/EMAIL.md.
+ *  - "brevo":      Brevo transactional API (kept as a fallback). Free plan, 300 emails/day, no card.
+ *                  Sends from one verified sender address (email link, no DNS).
  *  - "resend":     Resend REST API (free tier; requires a verified sending domain / DNS).
  *  - "cloudflare": Cloudflare Email Service `send_email` binding (domain must use Cloudflare DNS;
  *                  on Workers Free it only reaches verified destination addresses, i.e. the owner).
@@ -14,7 +15,7 @@
  */
 import type { Rendered } from './templates';
 
-export type ProviderName = 'brevo' | 'gas' | 'resend' | 'cloudflare' | 'none';
+export type ProviderName = 'apps_script' | 'gas' | 'brevo' | 'resend' | 'cloudflare' | 'none';
 
 export interface EmailEnv {
   EMAIL_PROVIDER?: string;
@@ -41,28 +42,64 @@ export interface SendResult {
 
 export function providerFor(env: EmailEnv): ProviderName {
   const p = (env.EMAIL_PROVIDER || '').toLowerCase();
+  if ((p === 'apps_script' || p === 'gas') && env.GAS_RELAY_URL && env.GAS_RELAY_SECRET) return p === 'gas' ? 'gas' : 'apps_script';
   if (p === 'brevo' && env.BREVO_API_KEY && env.EMAIL_FROM) return 'brevo';
-  if (p === 'gas' && env.GAS_RELAY_URL && env.GAS_RELAY_SECRET) return 'gas';
   if (p === 'resend' && env.RESEND_API_KEY && env.EMAIL_FROM) return 'resend';
   if (p === 'cloudflare' && env.EMAIL && env.EMAIL_FROM) return 'cloudflare';
   return 'none';
+}
+
+const RELAY_TIMEOUT_MS = 15_000;
+
+function relayTimeout(): AbortSignal | undefined {
+  return typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function' ? AbortSignal.timeout(RELAY_TIMEOUT_MS) : undefined;
+}
+
+/** POST to the Apps Script web app and read the JSON, following the 302/303 GET redirect if needed. */
+async function sendViaAppsScript(env: EmailEnv, m: OutgoingEmail, fetcher: typeof fetch, provider: 'apps_script' | 'gas'): Promise<SendResult> {
+  const body = JSON.stringify({
+    secret: env.GAS_RELAY_SECRET,
+    to: m.to.join(','),
+    subject: m.subject,
+    text: m.text,
+    html: m.html,
+    name: m.fromName,
+    replyTo: m.replyTo || '',
+  });
+  let r = await fetcher(env.GAS_RELAY_URL!, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body,
+    redirect: 'follow',
+    signal: relayTimeout(),
+  });
+  // Apps Script web apps respond with a 302 to script.googleusercontent.com; follow it as GET when
+  // the runtime (or a test double) did not already follow redirect: 'follow'.
+  if (r.status >= 300 && r.status < 400) {
+    const loc = r.headers.get('Location');
+    if (!loc) return { ok: false, provider, status: 'failed', detail: `${r.status} redirect with no Location` };
+    r = await fetcher(loc, { method: 'GET', redirect: 'follow', signal: relayTimeout() });
+  }
+  const t = (await r.text()).slice(0, 300);
+  let parsed: { ok?: unknown; error?: unknown; remaining?: unknown } | null = null;
+  try {
+    parsed = JSON.parse(t);
+  } catch {
+    parsed = null;
+  }
+  if (r.ok && parsed && parsed.ok === true) {
+    const remaining = typeof parsed.remaining === 'number' ? ` remaining=${parsed.remaining}` : '';
+    return { ok: true, provider, status: 'sent', detail: `${r.status}${remaining}`.trim() };
+  }
+  const err = parsed && parsed.ok === false && parsed.error ? ` ${String(parsed.error)}` : ` ${t}`;
+  return { ok: false, provider, status: 'failed', detail: `${r.status}${err}`.trim() };
 }
 
 export async function deliver(env: EmailEnv, m: OutgoingEmail, fetcher: typeof fetch = fetch): Promise<SendResult> {
   const provider = providerFor(env);
   try {
     if (provider === 'none') return { ok: false, provider, status: 'queued', detail: 'no email provider configured' };
-    if (provider === 'gas') {
-      const r = await fetcher(env.GAS_RELAY_URL!, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ secret: env.GAS_RELAY_SECRET, to: m.to.join(','), subject: m.subject, text: m.text, html: m.html, name: m.fromName, replyTo: m.replyTo || '' }),
-        redirect: 'follow',
-      });
-      const t = (await r.text()).slice(0, 300);
-      const ok = r.ok && /"ok"\s*:\s*true/.test(t);
-      return { ok, provider, status: ok ? 'sent' : 'failed', detail: `${r.status} ${t}` };
-    }
+    if (provider === 'apps_script' || provider === 'gas') return await sendViaAppsScript(env, m, fetcher, provider);
     if (provider === 'brevo') {
       const r = await fetcher('https://api.brevo.com/v3/smtp/email', {
         method: 'POST',

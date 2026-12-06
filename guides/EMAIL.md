@@ -2,9 +2,25 @@
 
 The Worker never loses an email: each one is saved to the `emails` table, then sent by the provider in `vars.EMAIL_PROVIDER`. Replies go to the tenant's owner (or the business email) via `replyTo`, not to the shared sending address.
 
-**Recommended, no DNS, no card:** Brevo (option A). The Google Apps Script relay (old option A) is abandoned — deploying it hit Google 2-step verification that a phone-only owner cannot complete.
+**Current:** the Gmail Apps Script relay (`apps_script`, alias `gas`). Mail is sent as the authorized Gmail account. **Fallback (kept in code, not active):** Brevo transactional API.
 
-## Option A: Brevo transactional API (recommended)
+## Option A: Gmail Apps Script relay (current)
+
+The Worker POSTs JSON `{secret, to, subject, text, html, name, replyTo}` to a Google Apps Script web app (`integrations/gmail-relay.gs`) that sends mail with `MailApp` as the authorized Gmail account. The script rejects the request unless Script Property `RELAY_SECRET` (24+ characters) matches `body.secret`. Success returns `{ok:true, remaining}` (remaining daily Gmail quota, about 100 recipients/day on free Gmail). Apps Script web apps respond with a 302 to `script.googleusercontent.com`; the Worker follows that as a GET to read the JSON.
+
+Worker secrets: `GAS_RELAY_URL` (the `/exec` web app URL) and `GAS_RELAY_SECRET` (same value as `RELAY_SECRET`). Set `EMAIL_PROVIDER` to `apps_script` (or the alias `gas`) in `wrangler.jsonc`.
+
+```bash
+npx wrangler secret put GAS_RELAY_URL
+npx wrangler secret put GAS_RELAY_SECRET   # paste the secret; never print it or commit it
+# EMAIL_PROVIDER is already "apps_script" in wrangler.jsonc
+npm run deploy
+npm run client -- --test-email sunline-turf    # owner (or the test inbox) should receive a test alert
+```
+
+The relay secret lives only in `~/.config/data-keys/bab-gas-relay.secret` (mode 600) and the Worker secret. Do not put it in chat, email, or the repo.
+
+## Option A2: Brevo transactional API (fallback, kept in code)
 
 Free plan: 300 emails/day, no credit card, no time limit. Transactional REST API is included. Sending uses **one verified sender address** (`EMAIL_FROM`); Brevo emails a confirmation code/link to that inbox. No domain DNS records are required to start.
 
@@ -51,7 +67,7 @@ Signup, sender verification, API key creation, and IP-allowlist steps for a brow
 
 SMTP2GO was not used because it **refuses** single-sender verification when the domain has DMARC, which this inbox does.
 
-## Option B: outbox only (`none`) — current default
+## Option B: outbox only (`none`)
 
 Emails stay `queued` and appear on each lead's dashboard page. An operator or assistant can deliver them by hand:
 
@@ -72,6 +88,6 @@ Owner pings via webhook (Slack/Discord) or ntfy push work without any email prov
 Requires the sending domain to use Cloudflare DNS. On Workers Free it can only send to verified destination addresses (fine for owner alerts). Lead follow-ups need Workers Paid ($5/mo, 3,000 emails included).
 Add `"send_email": [{ "name": "EMAIL" }]` to `wrangler.jsonc` and set `EMAIL_PROVIDER=cloudflare`, `EMAIL_FROM=leads@yourdomain.com`.
 
-## Abandoned: Gmail Apps Script relay
+## Fallback notes
 
-`integrations/gmail-relay.gs` is left in the repo for reference only. Deploying the web app required Google 2-step verification the owner could not complete. Do not try this path again.
+Brevo support remains in `src/notify/email.ts`. To switch later, set `BREVO_API_KEY` as a Worker secret, change `EMAIL_PROVIDER` to `brevo`, and deploy. Do not pursue a new Brevo signup unless the Gmail relay fails.

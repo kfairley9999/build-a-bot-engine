@@ -43,15 +43,61 @@ describe('notifications', () => {
     const r = await deliver({}, { to: ['a@b.co'], subject: 's', text: 't', html: 'h', fromName: 'n' });
     expect(r.status).toBe('queued');
   });
+  const relayEnv = { GAS_RELAY_URL: 'https://script.google.com/macros/s/example/exec', GAS_RELAY_SECRET: 's3' as string };
+  const msg = { to: ['a@b.co'], subject: 's', text: 't', html: 'h', fromName: 'n' };
   it('posts to the Apps Script relay with the shared secret', async () => {
     let body: any;
     const fake = (async (_u: string, init: any) => {
       body = JSON.parse(init.body);
-      return new Response('{"ok":true}', { status: 200 });
+      return new Response(JSON.stringify({ ok: true, remaining: 99 }), { status: 200 });
     }) as any;
-    const r = await deliver({ EMAIL_PROVIDER: 'gas', GAS_RELAY_URL: 'https://script.google.com/x', GAS_RELAY_SECRET: 's3' }, { to: ['a@b.co'], subject: 's', text: 't', html: 'h', fromName: 'n' }, fake);
-    expect(r.status).toBe('sent');
+    const r = await deliver({ EMAIL_PROVIDER: 'gas', ...relayEnv }, msg, fake);
+    expect(r).toEqual(expect.objectContaining({ ok: true, provider: 'gas', status: 'sent' }));
+    expect(r.detail).toMatch(/remaining=99/);
     expect(body.secret).toBe('s3');
+    expect(body.to).toBe('a@b.co');
+  });
+  it('treats EMAIL_PROVIDER apps_script as the Gmail relay', async () => {
+    expect(providerFor({ EMAIL_PROVIDER: 'apps_script' })).toBe('none');
+    expect(providerFor({ EMAIL_PROVIDER: 'apps_script', ...relayEnv })).toBe('apps_script');
+    expect(providerFor({ EMAIL_PROVIDER: 'gas', ...relayEnv })).toBe('gas');
+    const fake = (async () => new Response(JSON.stringify({ ok: true, remaining: 98 }), { status: 200 })) as any;
+    const r = await deliver({ EMAIL_PROVIDER: 'apps_script', ...relayEnv }, msg, fake);
+    expect(r.provider).toBe('apps_script');
+    expect(r.status).toBe('sent');
+  });
+  it('treats a 200 body with ok:false as a failed send', async () => {
+    const fake = (async () => new Response(JSON.stringify({ ok: false, error: 'unauthorized' }), { status: 200 })) as any;
+    const r = await deliver({ EMAIL_PROVIDER: 'apps_script', ...relayEnv }, msg, fake);
+    expect(r).toEqual(expect.objectContaining({ ok: false, provider: 'apps_script', status: 'failed' }));
+    expect(r.detail).toMatch(/unauthorized/);
+  });
+  it('follows a 302/303 redirect with GET to read the Apps Script JSON', async () => {
+    const calls: { url: string; method: string }[] = [];
+    const fake = (async (u: string, init: any) => {
+      calls.push({ url: String(u), method: init.method });
+      if (init.method === 'POST') {
+        expect(init.redirect).toBe('follow');
+        return new Response('', { status: 302, headers: { Location: 'https://script.googleusercontent.com/macros/echo?c=ok' } });
+      }
+      return new Response(JSON.stringify({ ok: true, remaining: 97 }), { status: 200 });
+    }) as any;
+    const r = await deliver({ EMAIL_PROVIDER: 'apps_script', ...relayEnv }, msg, fake);
+    expect(r.status).toBe('sent');
+    expect(r.detail).toMatch(/remaining=97/);
+    expect(calls).toEqual([
+      { url: relayEnv.GAS_RELAY_URL, method: 'POST' },
+      { url: 'https://script.googleusercontent.com/macros/echo?c=ok', method: 'GET' },
+    ]);
+  });
+  it('reports a relay timeout as a failed send', async () => {
+    const fake = (async () => {
+      throw new Error('timeout');
+    }) as any;
+    const r = await deliver({ EMAIL_PROVIDER: 'apps_script', ...relayEnv }, msg, fake);
+    expect(r.status).toBe('failed');
+    expect(r.ok).toBe(false);
+    expect(r.detail).toMatch(/timeout/);
   });
   it('does not enable Brevo until both the API key and EMAIL_FROM are set', async () => {
     expect(providerFor({ EMAIL_PROVIDER: 'brevo' })).toBe('none');

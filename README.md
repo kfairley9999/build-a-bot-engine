@@ -62,11 +62,11 @@ Every email is written to the D1 `emails` table first (an outbox), then handed t
 
 | Provider | Cost | Sends to | Needs |
 |---|---|---|---|
-| `brevo` (recommended) | Free, 300 emails/day, no card | Anyone | A Brevo API key and one verified sender address (email link; no DNS). See [guides/EMAIL.md](guides/EMAIL.md). |
+| `apps_script` (alias `gas`, current) | Free (Gmail ~100 recipients/day) | Anyone | Authorized Gmail Apps Script web app (`GAS_RELAY_URL` + `GAS_RELAY_SECRET`). Sends from the owner's Gmail. See [guides/EMAIL.md](guides/EMAIL.md). |
+| `brevo` (fallback) | Free, 300 emails/day, no card | Anyone | A Brevo API key and one verified sender address (email link; no DNS) |
 | `resend` | Free tier | Anyone | A Resend API key and a verified sending domain (DNS records) |
 | `cloudflare` (Email Service binding) | Free to the owner's verified address; lead follow-ups need Workers Paid | Owner (free plan) | Domain on Cloudflare DNS |
-| `none` (current default) | Free | n/a | The email stays queued and shows on the dashboard. `scripts/outbox.mjs` lets an operator or assistant deliver it via Gmail. |
-| `gas` (abandoned) | Free | Anyone | Google Apps Script web app; blocked by Google 2-step for a phone-only owner. |
+| `none` | Free | n/a | The email stays queued and shows on the dashboard. `scripts/outbox.mjs` lets an operator or assistant deliver it via Gmail. |
 
 Failed sends are retried by the cron job within the hour. Details: [guides/EMAIL.md](guides/EMAIL.md).
 

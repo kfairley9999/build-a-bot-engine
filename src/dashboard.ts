@@ -138,7 +138,7 @@ export async function dashboard(env: Env, req: Request, url: URL): Promise<Respo
 
   const filter = url.searchParams.get('status') || 'all';
   const where = (STATUSES as readonly string[]).includes(filter) ? 'AND status = ?' : '';
-  const stmt = env.DB.prepare(`SELECT id, created_at, name, phone, email, answers, status, temperature, qualified, handoff FROM leads WHERE tenant_id = ? ${where} ORDER BY created_at DESC LIMIT 500`);
+  const stmt = env.DB.prepare(`SELECT id, created_at, name, phone, email, answers, status, temperature, qualified, handoff, is_test FROM leads WHERE tenant_id = ? ${where} ORDER BY created_at DESC LIMIT 500`);
   const { results } = await (where ? stmt.bind(id, filter) : stmt.bind(id)).all<any>();
   const { results: counts } = await env.DB.prepare('SELECT status, COUNT(*) AS n FROM leads WHERE tenant_id = ? GROUP BY status').bind(id).all<any>();
   const total = counts.reduce((s: number, c: any) => s + c.n, 0);
@@ -150,7 +150,7 @@ export async function dashboard(env: Env, req: Request, url: URL): Promise<Respo
       const a = JSON.parse(r.answers || '{}');
       const detail = cfg.qualifyingQuestions.map((q) => a[q.id]).filter(Boolean).slice(0, 3).join(' · ');
       return `<a class="card" href="${base}/lead/${r.id}"><div class="row"><b>${esc(r.name)}</b><span class="muted">${esc(fmt(r.created_at, cfg.business.timezone))}</span></div>
-<div><span class="pill s-${esc(r.status)}">${esc(r.status)}</span><span class="pill t-${esc(r.temperature)}">${esc(r.temperature)}</span>${r.handoff ? '<span class="pill">wants a person</span>' : ''}${r.qualified ? '' : '<span class="pill">partial</span>'}</div>
+<div><span class="pill s-${esc(r.status)}">${esc(r.status)}</span><span class="pill t-${esc(r.temperature)}">${esc(r.temperature)}</span>${r.handoff ? '<span class="pill">wants a person</span>' : ''}${r.qualified ? '' : '<span class="pill">partial</span>'}${r.is_test ? '<span class="pill">test</span>' : ''}</div>
 <div class="muted">${esc(r.phone || r.email || '')}${detail ? ` · ${esc(detail)}` : first ? '' : ''}</div></a>`;
     })
     .join('');

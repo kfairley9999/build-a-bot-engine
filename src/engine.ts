@@ -68,7 +68,8 @@ export async function runTurn(input: TurnInput): Promise<TurnOutput> {
     }
   }
   const s = applied.state;
-  const handoff = wantsHuman(text) || !!modelOut?.handoff;
+  // The model may only trigger a handoff for a question it could not answer; plain answers never do.
+  const handoff = wantsHuman(text) || (!!modelOut?.handoff && looksLikeQuestion(text));
   if (handoff) s.handoff = true;
   const next = pendingPrompt(s, cfg);
   const nextText = next?.text ?? closing(cfg, s);

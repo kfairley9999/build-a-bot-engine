@@ -4,3 +4,5 @@ dist/
 .dev.vars
 *.secret.json
 tenants/*.local.json
+/*.png
+shots/

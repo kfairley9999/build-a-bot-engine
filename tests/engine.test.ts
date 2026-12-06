@@ -89,3 +89,16 @@ describe('stale model questions', () => {
     expect(out.reply).toBe("Pet turf is a great fit. What's the ZIP code for the property?");
   });
 });
+
+describe('handoff discipline', () => {
+  it('ignores a model handoff flag on a plain answer', async () => {
+    const cfg = sunline();
+    const out = await runTurn({ cfg, state: initialState(cfg), history: [], message: 'Backyard', model: model('Great. Roughly how big is the space?', { handoff: true }) });
+    expect(out.handoff).toBe(false);
+  });
+  it('accepts it for a question the facts cannot answer', async () => {
+    const cfg = sunline();
+    const out = await runTurn({ cfg, state: initialState(cfg), history: [], message: 'Do you install on rooftops?', model: model("I'm not sure, the owner will answer that personally. What area are you thinking about?", { handoff: true }) });
+    expect(out.handoff).toBe(true);
+  });
+});

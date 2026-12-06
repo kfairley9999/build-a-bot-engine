@@ -5,6 +5,8 @@
 **Live demo (fictional business, real AI):** https://kfairley9999.github.io/build-a-bot-engine/
 **API / widget host:** https://bab-engine.kfairley9999.workers.dev
 
+<img src="docs/img/widget-phone.png" alt="The widget on a phone answering a pricing and pet-safety question from the business's facts" width="300" align="right">
+
 Built by [Kevin Fairley](https://github.com/kfairley9999) for the [Build-A-Bot](https://kfairley9999.github.io/build-a-bot/) done-with-you service.
 
 ---

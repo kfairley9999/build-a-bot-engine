@@ -62,10 +62,11 @@ Every email is written to the D1 `emails` table first (an outbox), then handed t
 
 | Provider | Cost | Sends to | Needs |
 |---|---|---|---|
-| `gas`: Google Apps Script relay ([`integrations/gmail-relay.gs`](integrations/gmail-relay.gs)) | Free (about 100/day on Gmail, 1,500 on Workspace) | Anyone | A Google account; about 5 minutes of setup |
+| `brevo` (recommended) | Free, 300 emails/day, no card | Anyone | A Brevo API key and one verified sender address (email link; no DNS). See [guides/EMAIL.md](guides/EMAIL.md). |
 | `resend` | Free tier | Anyone | A Resend API key and a verified sending domain (DNS records) |
 | `cloudflare` (Email Service binding) | Free to the owner's verified address; lead follow-ups need Workers Paid | Owner (free plan) | Domain on Cloudflare DNS |
-| `none` | Free | n/a | The email stays queued and shows on the dashboard. `scripts/outbox.mjs` lets an operator or assistant deliver it via Gmail. |
+| `none` (current default) | Free | n/a | The email stays queued and shows on the dashboard. `scripts/outbox.mjs` lets an operator or assistant deliver it via Gmail. |
+| `gas` (abandoned) | Free | Anyone | Google Apps Script web app; blocked by Google 2-step for a phone-only owner. |
 
 Failed sends are retried by the cron job within the hour. Details: [guides/EMAIL.md](guides/EMAIL.md).
 

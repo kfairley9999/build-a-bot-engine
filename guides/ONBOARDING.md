@@ -38,7 +38,7 @@ Paste before `</body>` (or the site builder's "custom code / footer scripts" box
 - Optional: any button can open the chat with `onclick="BuildABot.open()"`.
 
 ## 5. Email delivery (one-time per deployment)
-Lead alerts and follow-ups need an email provider. See [EMAIL.md](EMAIL.md). Quickest free path: the Gmail relay, about 5 minutes. Then:
+Lead alerts and follow-ups need an email provider. See [EMAIL.md](EMAIL.md). Quickest free path: Brevo (no DNS). See [EMAIL.md](EMAIL.md). After the API key is in place:
 ```bash
 npm run client -- --test-email acme-pools      # owner should receive a test alert
 ```

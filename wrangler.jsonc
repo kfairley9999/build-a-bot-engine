@@ -14,11 +14,12 @@
   "vars": {
     "PUBLIC_URL": "https://bab-engine.kfairley9999.workers.dev",
     "AI_MODELS": "@cf/meta/llama-3.3-70b-instruct-fp8-fast,@cf/meta/llama-3.1-8b-instruct-fp8-fast",
-    // gas | resend | cloudflare | none. See guides/EMAIL.md.
+    // Leave EMAIL_PROVIDER "none" until BREVO_API_KEY is set. Then switch to "brevo". See guides/EMAIL.md.
+    "EMAIL_FROM": "kfairley9999-8h3zwh@mail.grokbot.com",
     "EMAIL_PROVIDER": "none",
     "DEMO_FOLLOWUP_ALLOW": "kfairley9999-8h3zwh@mail.grokbot.com"
   },
-  // Secrets (wrangler secret put): ADMIN_TOKEN, SESSION_SECRET, and per provider GAS_RELAY_URL/GAS_RELAY_SECRET or RESEND_API_KEY.
+  // Secrets (wrangler secret put): ADMIN_TOKEN, SESSION_SECRET, and per provider BREVO_API_KEY (recommended), or GAS_RELAY_URL/GAS_RELAY_SECRET, or RESEND_API_KEY.
   // Cloudflare Email Service instead: add  "send_email": [{ "name": "EMAIL" }]  and set EMAIL_FROM.
   "observability": { "enabled": true }
 }

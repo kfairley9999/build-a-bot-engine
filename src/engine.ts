@@ -57,8 +57,7 @@ export async function runTurn(input: TurnInput): Promise<TurnOutput> {
   // 1) Deterministic pass first, so model output can never overwrite what code already extracted.
   let applied = applyMessage(prev, cfg, text);
   let modelOut: LlmOut | null = null;
-  const promptPending = JSON.stringify(applied.state.pending);
-  if (input.model && !flagged) {
+    if (input.model && !flagged) {
     const sys = systemPrompt(cfg, applied.state, { injection: flagged });
     const hist = [...history.slice(-10).map((h) => ({ role: h.role, content: h.role === 'user' ? wrapVisitor(h.content) : h.content })), { role: 'user', content: wrapVisitor(text) }];
     modelOut = await input.model(sys, hist);
@@ -83,11 +82,13 @@ export async function runTurn(input: TurnInput): Promise<TurnOutput> {
     if (g.ok) {
       reply = g.text;
       source = 'model';
-      // The model's suggestions may have answered more than the step it was asked about, which makes
-      // its closing question stale. Drop that question; the real next step is appended below.
-      if (JSON.stringify(s.pending) !== promptPending) reply = dropTrailingQuestion(reply);
-      // Make sure the next step is actually asked (models sometimes forget).
-      if (next && !reply.includes('?')) reply = `${reply} ${next.text}`.trim();
+      // The visible next question must always be the real next step. Models sometimes repeat an old
+      // question (even when told the next step), or their suggestions advanced the flow, so any
+      // trailing question they wrote is dropped and the deterministic one is appended.
+      if (next) {
+        for (let i = 0; i < 3 && reply.trim().endsWith('?'); i++) reply = dropTrailingQuestion(reply);
+        reply = `${reply} ${next.text}`.trim();
+      }
       if (!next && s.qualified && !wasQualified) reply = closing(cfg, s);
     } else {
       source = 'guarded';
@@ -121,10 +122,17 @@ export async function runTurn(input: TurnInput): Promise<TurnOutput> {
   };
 }
 
-/** Removes a final sentence that ends with "?" (keeps the rest). */
+/**
+ * Removes the final question (keeps the rest). Cuts at the last sentence break; if the question is
+ * part of one long sentence ("Turf lasts 10 years, what area are you thinking about?") it cuts at the
+ * last comma, semicolon or dash instead, so the factual part of the reply is not lost.
+ */
 export function dropTrailingQuestion(text: string): string {
   const t = text.trim();
   if (!t.endsWith('?')) return t;
-  const cut = Math.max(t.lastIndexOf('. ', t.length - 2), t.lastIndexOf('! ', t.length - 2));
-  return cut === -1 ? '' : t.slice(0, cut + 1).trim();
+  const body = t.slice(0, -1);
+  const stop = Math.max(body.lastIndexOf('. '), body.lastIndexOf('! '), body.lastIndexOf('? '), body.lastIndexOf('\n'));
+  if (stop !== -1) return t.slice(0, stop + 1).trim();
+  const soft = Math.max(body.lastIndexOf(', '), body.lastIndexOf('; '), body.lastIndexOf(' - '), body.lastIndexOf(' — '));
+  return soft > 20 ? body.slice(0, soft).trim() + '.' : '';
 }

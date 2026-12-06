@@ -20,7 +20,7 @@ export default {
     const url = new URL(req.url);
     const p = url.pathname;
     try {
-      if (p === '/widget.js' && req.method === 'GET')
+      if (p === '/widget.js' && (req.method === 'GET' || req.method === 'HEAD'))
         return new Response(WIDGET_JS as unknown as string, { headers: { 'Content-Type': 'application/javascript; charset=utf-8', 'Cache-Control': 'public, max-age=300', 'Access-Control-Allow-Origin': '*', ...SEC_HEADERS } });
       if (p.startsWith('/v1/')) {
         if (req.method === 'OPTIONS') return preflight(env, req);

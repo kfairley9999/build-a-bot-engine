@@ -67,7 +67,7 @@ export async function chatMessage(env: Env, req: Request, ctx: ExecutionContext)
   const cfg = t.config;
   const maxTurns = cfg.limits?.maxTurnsPerConversation ?? LIMITS.defaultMaxTurns;
   if (conv.state.turns >= maxTurns) {
-    return json({ reply: `Thanks for chatting! To keep going, please ${cfg.business.phone ? `call ${cfg.business.phone}` : 'leave your contact details'} and ${cfg.assistant.humanTitle} will help you directly.`, done: true, call: cfg.business.phone || null }, 200, cors);
+    return json({ reply: `Thanks for chatting! To keep going, please ${cfg.business.phone ? `call ${cfg.business.phone}` : cfg.business.email ? `email ${cfg.business.email}` : cfg.booking.url ? `use the "${cfg.booking.label}" button on our website` : 'contact us through our website'} and ${cfg.assistant.humanTitle} will help you directly.`, done: true, call: cfg.business.phone || null }, 200, cors);
   }
   if (typeof body.message !== 'string' || !body.message.trim()) return json({ error: 'empty message' }, 400, cors);
 

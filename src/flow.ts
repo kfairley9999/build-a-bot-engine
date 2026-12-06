@@ -66,6 +66,15 @@ export interface ApplyResult {
   answeredPending: boolean;
 }
 
+/** Free-text answers: ZIP/postal questions need a real code; anything else is taken as typed (clipped). */
+export function freeTextAnswer(q: { id: string; label?: string }, text: string): string | null {
+  if (/zip|postal/i.test(`${q.id} ${q.label || ''}`)) {
+    const m = text.match(/(?<!\d)\d{5}(?:-\d{4})?(?!\d)/) || text.match(/\b[A-Z]\d[A-Z][ -]?\d[A-Z]\d\b/i);
+    return m ? m[0].toUpperCase() : null;
+  }
+  return text.slice(0, 200);
+}
+
 const SKIP_RE = /^(skip|pass|not sure|no idea|idk|i don'?t know|rather not( say)?|prefer not( to say)?|n\/?a)\.?$/i;
 
 /**
@@ -102,7 +111,7 @@ export function applyMessage(prev: ConvState, cfg: TenantConfig, message: string
       if (!ans && sug) ans = q.options.some((o) => o.label === sug) ? sug : matchOption(q, sug, false);
       if (!ans && !isQ) ans = matchOption(q, message);
     } else if (!isQ && message.trim().length >= 1 && !(email || phone)) {
-      ans = message.trim().slice(0, 200);
+      ans = freeTextAnswer(q, message.trim());
     }
     if (ans) {
       s.answers[q.id] = ans;

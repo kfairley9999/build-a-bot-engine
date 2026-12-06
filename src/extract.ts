@@ -12,11 +12,13 @@ export function findEmail(text: string): string | null {
 /** Finds a North American or international phone number. Returns digits with optional leading +. */
 export function findPhone(text: string): string | null {
   const cleaned = text.replace(EMAIL_FIND, ' ');
-  const m = cleaned.match(/(?:\+?\d[\s().-]*){10,15}/);
+  // A digit run must stand alone: "626-555-9999999999" is not a phone number.
+  const m = cleaned.match(/(?<!\d)(?:\+?\d[\s().-]*){10,15}(?!\d)/);
   if (!m) return null;
   const raw = m[0].trim();
   const digits = raw.replace(/\D/g, '');
   if (digits.length < 10 || digits.length > 15) return null;
+  if (!raw.startsWith('+') && digits.length !== 10 && !(digits.length === 11 && digits.startsWith('1'))) return null;
   if (/^(\d)\1+$/.test(digits)) return null; // 0000000000 etc.
   if (digits.length === 10) return formatUS(digits);
   if (digits.length === 11 && digits.startsWith('1')) return formatUS(digits.slice(1));

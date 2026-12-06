@@ -1,0 +1,24 @@
+{
+  // Build-A-Bot engine. `npm run deploy` builds dist/worker.js (widget embedded) and deploys it.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "bab-engine",
+  "main": "dist/worker.js",
+  "no_bundle": true,
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  "d1_databases": [
+    { "binding": "DB", "database_name": "bab-engine", "database_id": "7cc80945-232b-427d-8087-75446e65262e", "migrations_dir": "migrations" }
+  ],
+  "ai": { "binding": "AI" },
+  "triggers": { "crons": ["*/5 * * * *"] },
+  "vars": {
+    "PUBLIC_URL": "https://bab-engine.kfairley9999.workers.dev",
+    "AI_MODELS": "@cf/meta/llama-3.3-70b-instruct-fp8-fast,@cf/meta/llama-3.1-8b-instruct-fp8-fast",
+    // gas | resend | cloudflare | none. See guides/EMAIL.md.
+    "EMAIL_PROVIDER": "none",
+    "DEMO_FOLLOWUP_ALLOW": "kfairley9999-8h3zwh@mail.grokbot.com"
+  },
+  // Secrets (wrangler secret put): ADMIN_TOKEN, SESSION_SECRET, and per provider GAS_RELAY_URL/GAS_RELAY_SECRET or RESEND_API_KEY.
+  // Cloudflare Email Service instead: add  "send_email": [{ "name": "EMAIL" }]  and set EMAIL_FROM.
+  "observability": { "enabled": true }
+}

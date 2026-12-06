@@ -1,0 +1,52 @@
+{
+  "id": "sunline-turf",
+  "demo": true,
+  "business": {
+    "name": "Sunline Turf Co. (demo)",
+    "shortName": "Sunline Turf",
+    "website": "https://kfairley9999.github.io/build-a-bot-engine/",
+    "serviceArea": "Los Angeles County and western San Gabriel Valley, CA (fictional demo business)",
+    "hours": "Mon–Sat 7am–6pm, closed Sunday (the assistant answers 24/7)",
+    "timezone": "America/Los_Angeles"
+  },
+  "assistant": {
+    "name": "Sunny",
+    "greeting": "Hi! I'm Sunny, the AI assistant for Sunline Turf Co. (a demo business). Ask me anything about artificial turf, or I can set you up for a free on-site estimate. What area are you thinking about?",
+    "humanTitle": "the owner",
+    "tone": "Friendly, practical, plain-spoken. Like a helpful front-desk person at a local landscaping company."
+  },
+  "services": [
+    { "name": "Artificial turf installation", "description": "Front yards, backyards and side yards. Includes old-lawn removal, base prep, weed barrier, turf, seaming and infill." },
+    { "name": "Pet turf", "description": "Turf with a flow-through backing and antimicrobial infill for dog runs and pet areas." },
+    { "name": "Putting greens", "description": "Custom backyard putting greens." },
+    { "name": "Turf repair and refresh", "description": "Seam repair, re-stretching, infill top-up and power brushing for existing turf." }
+  ],
+  "pricingNotes": "Demo pricing: most residential installs run about $9 to $14 per square foot installed, depending on site prep, turf choice and access. Exact pricing is given only after the free on-site measurement. Repairs are quoted after a look.",
+  "facts": [
+    "The on-site estimate is free and takes about 30-45 minutes.",
+    "Typical backyard installs take 1 to 3 days once scheduled.",
+    "Turf products carry the manufacturer's warranty; details are reviewed at the estimate.",
+    "Accepted payment: card, check or bank transfer."
+  ],
+  "faqs": [
+    { "q": "How long does artificial turf last?", "a": "Quality turf typically lasts 10 to 15 years or more with basic care, depending on sun exposure and foot traffic." },
+    { "q": "Is artificial turf safe for dogs?", "a": "Yes. Our pet turf uses a flow-through backing and antimicrobial infill so it drains and can be rinsed easily." },
+    { "q": "Does turf get hot in the sun?", "a": "It can get warmer than grass on hot afternoons. Lighter colors and cooling infill help, and a quick rinse cools it down." },
+    { "q": "How do I clean or maintain turf?", "a": "Rinse it occasionally, pick up debris, and brush high-traffic areas a few times a year. Pet areas benefit from an enzyme cleaner." },
+    { "q": "Do you remove the old grass?", "a": "Yes. Removal of the existing lawn, grading and base prep are part of every install." },
+    { "q": "Do I need to be home for the estimate?", "a": "It helps but isn't required, as long as we can access the yard. We'll confirm details when you book." }
+  ],
+  "doNotSay": ["lifetime warranty", "cheapest in town"],
+  "qualifyingQuestions": [
+    { "id": "area", "label": "Project", "ask": "What area are you thinking about?", "options": [{ "label": "Backyard" }, { "label": "Front yard" }, { "label": "Pet area" }, { "label": "Putting green" }, { "label": "Repair existing turf" }] },
+    { "id": "size", "label": "Size", "ask": "Roughly how big is the space?", "options": [{ "label": "Under 500 sq ft" }, { "label": "500–1,000 sq ft" }, { "label": "1,000+ sq ft" }, { "label": "Not sure" }] },
+    { "id": "timeline", "label": "Timeline", "ask": "When are you hoping to get it done?", "options": [{ "label": "As soon as possible", "tag": "hot" }, { "label": "In 1–3 months", "tag": "warm" }, { "label": "Just researching", "tag": "nurture" }] },
+    { "id": "zip", "label": "ZIP code", "ask": "What's the ZIP code for the property?" }
+  ],
+  "booking": { "url": "https://kfairley9999.github.io/build-a-bot-engine/book.html", "label": "free on-site estimate" },
+  "notify": { "ownerEmail": "kfairley9999-8h3zwh@mail.grokbot.com" },
+  "followUp": { "enabled": true },
+  "brand": { "primary": "#0f766e", "position": "right", "launcherText": "Chat with Sunline" },
+  "allowedOrigins": ["https://kfairley9999.github.io"],
+  "limits": { "dailyAiTurns": 600, "maxTurnsPerConversation": 40 }
+}

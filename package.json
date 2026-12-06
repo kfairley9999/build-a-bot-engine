@@ -1,0 +1,23 @@
+{
+  "name": "build-a-bot-engine",
+  "version": "1.0.0",
+  "description": "Multi-tenant AI lead assistant (chat widget + Cloudflare Workers + D1 + Workers AI) for small service businesses.",
+  "scripts": {
+    "build": "node build.mjs",
+    "typecheck": "tsc -p .",
+    "test": "vitest run",
+    "check": "npm run typecheck && npm test && npm run build",
+    "deploy": "npm run build && wrangler deploy",
+    "client": "node scripts/new-client.mjs"
+  },
+  "license": "MIT",
+  "type": "module",
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261203.1",
+    "esbuild": "^0.28.2",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.7",
+    "wrangler": "^4.171.0"
+  },
+  "private": true
+}

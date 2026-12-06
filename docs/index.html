@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sunline Turf Co. — Live AI assistant demo (fictional business) · Build-A-Bot</title>
+<meta name="description" content="Try the real Build-A-Bot AI lead assistant on a fictional turf company website.">
+<meta name="robots" content="noindex">
+<style>
+:root{--p:#0f766e;--ink:#0f172a;--mut:#475569}
+*{box-sizing:border-box}body{margin:0;font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:#fff}
+.demo-bar{background:#fef3c7;color:#78350f;font-size:14px;padding:10px 16px;text-align:center;border-bottom:1px solid #fde68a}
+.demo-bar b{font-weight:700}
+header{display:flex;justify-content:space-between;align-items:center;max-width:1080px;margin:0 auto;padding:16px 20px}
+.logo{font-weight:800;font-size:19px;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}.logo i{width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,#14b8a6,#0f766e);display:inline-block}
+.hero{background:linear-gradient(160deg,#ecfdf5 0%,#f0fdfa 45%,#fff 100%);padding:56px 20px 64px}
+.wrap{max-width:1080px;margin:0 auto}
+h1{font-size:clamp(32px,6vw,52px);line-height:1.08;letter-spacing:-.02em;margin:0 0 16px;max-width:760px}
+.lead{font-size:clamp(17px,2.4vw,20px);color:var(--mut);max-width:640px;margin:0 0 28px}
+.btn{display:inline-flex;align-items:center;gap:8px;background:var(--p);color:#fff;border:0;border-radius:12px;padding:14px 22px;font:inherit;font-weight:700;cursor:pointer;text-decoration:none;min-height:50px}
+.btn.ghost{background:#fff;color:var(--ink);border:1.5px solid #cbd5e1;margin-left:8px}
+.try{margin-top:18px;font-size:14px;color:var(--mut)}
+section.sec{padding:56px 20px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.card{border:1px solid #e2e8f0;border-radius:16px;padding:20px;background:#fff}.card h3{margin:0 0 6px;font-size:18px}.card p{margin:0;color:var(--mut)}
+h2{font-size:clamp(24px,4vw,34px);letter-spacing:-.01em;margin:0 0 18px}
+.alt{background:#f8fafc}
+ol.steps{padding-left:20px;color:var(--mut)}ol.steps li{margin:6px 0}ol.steps b{color:var(--ink)}
+.prompts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.prompts button{border:1.5px solid #99f6e4;background:#f0fdfa;color:#134e4a;border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer}
+footer{padding:28px 20px 100px;color:var(--mut);font-size:14px;border-top:1px solid #e2e8f0}
+footer a{color:var(--p)}
+a:focus-visible,button:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="demo-bar" role="note"><b>Demo:</b> Sunline Turf Co. is a fictional business. The chat assistant is the <b>real AI</b> from <a href="https://github.com/kfairley9999/build-a-bot-engine" style="color:inherit">Build-A-Bot</a>; no emails are sent to you, and demo chats are visible only to the Build-A-Bot operator.</div>
+<header><div class="logo"><i aria-hidden="true"></i>Sunline Turf Co.</div><a class="btn" href="#" data-open-chat style="padding:10px 16px;min-height:42px">Get a free estimate</a></header>
+<main>
+<section class="hero"><div class="wrap">
+<h1>Artificial turf that looks good all year.</h1>
+<p class="lead">Backyards, front yards, pet areas and putting greens across Los Angeles County. Questions at 11pm? Our assistant answers right away and sets you up with the owner.</p>
+<a class="btn" href="#" data-open-chat>Chat with our assistant</a><a class="btn ghost" href="#services">See services</a>
+<p class="try">Try asking:</p>
+<div class="prompts"><button type="button" data-ask="How much does turf cost?">How much does turf cost?</button><button type="button" data-ask="Is turf safe for dogs?">Is turf safe for dogs?</button><button type="button" data-ask="Do you work on Sundays?">Do you work on Sundays?</button><button type="button" data-ask="Can I talk to a real person?">Can I talk to a real person?</button></div>
+</div></section>
+<section class="sec" id="services"><div class="wrap"><h2>Services</h2><div class="grid">
+<div class="card"><h3>Turf installation</h3><p>Old-lawn removal, base prep, weed barrier, turf, seaming and infill.</p></div>
+<div class="card"><h3>Pet turf</h3><p>Flow-through backing and antimicrobial infill for dog runs.</p></div>
+<div class="card"><h3>Putting greens</h3><p>Custom backyard greens.</p></div>
+<div class="card"><h3>Repair &amp; refresh</h3><p>Seams, re-stretching, infill top-up and power brushing.</p></div>
+</div></div></section>
+<section class="sec alt"><div class="wrap"><h2>What this demo shows</h2>
+<ol class="steps">
+<li><b>Instant answers</b> from the business's own facts only. Ask it something not in the facts and it says it isn't sure and hands off to a person, instead of guessing.</li>
+<li><b>Qualifying questions</b> (project, size, timeline, ZIP), then name and phone or email.</li>
+<li><b>Booking</b>: once qualified, a button opens the business's booking page (here, a demo page).</li>
+<li><b>Owner alert</b>: the owner gets the lead with the full transcript, and it appears on a private dashboard.</li>
+</ol>
+<p class="try">Built with TypeScript on Cloudflare Workers, D1 and Workers AI. Source: <a href="https://github.com/kfairley9999/build-a-bot-engine">github.com/kfairley9999/build-a-bot-engine</a>.</p>
+</div></section>
+</main>
+<footer><div class="wrap">Sunline Turf Co. is a fictional business for demonstration. Prices and details shown by the assistant are sample data. · Build-A-Bot by Kevin Fairley · <a href="https://kfairley9999.github.io/build-a-bot/">About Build-A-Bot</a></div></footer>
+<script>
+document.addEventListener('click', function (e) {
+  var o = e.target.closest('[data-open-chat]');
+  if (o) { e.preventDefault(); window.BuildABot && window.BuildABot.open(); }
+  var a = e.target.closest('[data-ask]');
+  if (a && window.BuildABot) window.BuildABot.ask(a.getAttribute('data-ask'));
+});
+</script>
+<script src="https://bab-engine.kfairley9999.workers.dev/widget.js" data-tenant="sunline-turf" async></script>
+</body>
+</html>

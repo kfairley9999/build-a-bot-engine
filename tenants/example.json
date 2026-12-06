@@ -1,0 +1,25 @@
+{
+  "id": "acme-pools",
+  "business": {
+    "name": "Acme Pool Service",
+    "phone": "(555) 010-0100",
+    "email": "office@example.com",
+    "website": "https://www.example.com",
+    "serviceArea": "Pasadena, Glendale and Burbank, CA",
+    "hours": "Mon–Fri 8am–5pm",
+    "timezone": "America/Los_Angeles"
+  },
+  "assistant": { "name": "Ava", "greeting": "Hi! I'm Ava, Acme Pool Service's AI assistant. How can I help with your pool?", "humanTitle": "our office team" },
+  "services": [{ "name": "Weekly pool cleaning" }, { "name": "Equipment repair" }],
+  "pricingNotes": "",
+  "faqs": [{ "q": "Do you service spas?", "a": "Yes, attached and stand-alone spas." }],
+  "qualifyingQuestions": [
+    { "id": "service", "label": "Service", "ask": "Which service do you need?", "options": [{ "label": "Weekly cleaning" }, { "label": "Repair" }, { "label": "Other" }] },
+    { "id": "timeline", "label": "Timeline", "ask": "How soon do you need help?", "options": [{ "label": "This week", "tag": "hot" }, { "label": "This month" }, { "label": "Just researching", "tag": "nurture" }] }
+  ],
+  "booking": { "url": "https://calendly.com/your-link/estimate", "label": "free consultation" },
+  "notify": { "ownerEmail": "owner@example.com", "webhookUrl": "https://hooks.slack.com/services/XXX/YYY/ZZZ", "sms": { "enabled": false } },
+  "followUp": { "enabled": true },
+  "brand": { "primary": "#1d4ed8" },
+  "allowedOrigins": ["https://www.example.com", "https://example.com"]
+}
